@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Mis Productos</title>
+    <style>
+        body { font-family: Arial; background: #f0f2f5; padding: 20px; }
+        .container { max-width: 800px; margin: auto; background: white; padding: 20px; border-radius: 10px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { padding: 10px; text-align: left; border-bottom: 1px solid #ddd; }
+        th { background: #1877f2; color: white; }
+        .btn { background: #1877f2; color: white; padding: 10px; border: none; border-radius: 5px; cursor: pointer; }
+        .token-input { width: 100%; padding: 10px; margin: 10px 0; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>📦 Gestión de Productos</h2>
+        
+        <div>
+            <label>Token (del login):</label>
+            <input type="text" id="token" class="token-input" placeholder="Pega tu token aquí">
+            <button class="btn" onclick="cargarProductos()">Cargar Productos</button>
+        </div>
+
+        <div id="mensaje"></div>
+        
+        <table id="tablaProductos" style="display: none;">
+            <thead>
+                <tr>
+                    <th>Nombre</th>
+                    <th>Precio</th>
+                    <th>Descripción</th>
+                    <th>Categoría</th>
+                    <th>Stock</th>
+                </tr>
+            </thead>
+            <tbody id="productosBody"></tbody>
+        </table>
+    </div>
+
+    <script>
+        async function cargarProductos() {
+            const token = document.getElementById('token').value;
+            const mensaje = document.getElementById('mensaje');
+            const tabla = document.getElementById('tablaProductos');
+            const tbody = document.getElementById('productosBody');
+
+            if (!token) {
+                mensaje.innerHTML = '<p style="color: red;">❌ Ingresa tu token</p>';
+                return;
+            }
+
+            try {
+                const res = await fetch('/api/products', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+
+                const productos = await res.json();
+
+                if (res.ok) {
+                    tbody.innerHTML = '';
+                    productos.forEach(p => {
+                        tbody.innerHTML += `
+                            <tr>
+                                <td>${p.name}</td>
+                                <td>$${p.price}</td>
+                                <td>${p.description}</td>
+                                <td>${p.category || 'Sin categoría'}</td>
+                                <td>${p.stock || 0}</td>
+                            </tr>
+                        `;
+                    });
+                    tabla.style.display = 'table';
+                    mensaje.innerHTML = '<p style="color: green;">✅ Productos cargados</p>';
+                } else {
+                    mensaje.innerHTML = `<p style="color: red;">❌ Error: ${productos.message}</p>`;
+                }
+            } catch (error) {
+                mensaje.innerHTML = '<p style="color: red;">❌ Error de conexión</p>';
+            }
+        }
+    </script>
+</body>
+</html>
